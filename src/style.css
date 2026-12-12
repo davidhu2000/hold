@@ -83,22 +83,27 @@ main {
 }
 .digits span + span::before { content: ':'; color: light-dark(#bdbcb7, #727278); margin: 0 .04em; position: relative; bottom: .065em }
 .control {
+  --diameter: clamp(222px, min(68vw, 36svh), 344px);
+  container-type: inline-size;
   position: relative;
   width: 100%;
   display: grid;
   place-items: center;
   margin: clamp(25px, 4svh, 50px) 0 30px;
 }
-.control::before {
-  content: '';
+.crowd {
   position: absolute;
-  inset: -11% 0;
-  background: radial-gradient(light-dark(#c6c4bb, #505056) .95px, transparent 1.15px) center / 16px 16px;
-  mask-image: radial-gradient(ellipse min(50%, 410px) 55%, #000 30%, transparent 100%);
+  width: var(--diameter);
+  height: 100%;
   pointer-events: none;
 }
+.crowd svg {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(0 0 1px light-dark(#0002, #fff6));
+}
 .hold {
-  width: clamp(222px, min(68vw, 36svh), 344px);
+  width: var(--diameter);
   aspect-ratio: 1.1;
   position: relative;
   border-radius: 50%;

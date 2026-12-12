@@ -15,6 +15,8 @@ function contributorId() {
 }
 
 const id = contributorId()
+const socketUrl = new URL(endpoint)
+socketUrl.searchParams.set('visitor', id)
 
 export function useRoom() {
   const [room, setRoom] = useState<Snapshot>()
@@ -49,7 +51,7 @@ export function useRoom() {
     let retry: number
     let delay = 1000
     function connect() {
-      const ws = new WebSocket(endpoint)
+      const ws = new WebSocket(socketUrl)
       socket.current = ws
       ws.onmessage = ({ data }) => {
         if (data === 'expired' || data === 'busy') {
@@ -62,7 +64,7 @@ export function useRoom() {
         offset.current = snapshot.now - performance.now()
         setNow(snapshot.now)
         setRoom(snapshot)
-        setStatus('Live')
+        setStatus(snapshot.online == null ? 'Live' : snapshot.online.toLocaleString() + ' online')
       }
       ws.onclose = () => {
         if (stopped) return

@@ -43,12 +43,13 @@ export class HoldRoom extends DurableObject {
     }
   }
 
-  fetch() {
+  fetch(request: Request) {
     const [client, server] = Object.values(new WebSocketPair())
     const now = Date.now()
     this.expire(now)
-    this.ctx.acceptWebSocket(server)
-    server.send(this.snapshot(now))
+    const visitor = new URL(request.url).searchParams.get('visitor') ?? ''
+    this.ctx.acceptWebSocket(server, /^[0-9a-f-]{36}$/.test(visitor) ? [visitor] : [])
+    this.broadcast(now)
     return new Response(null, { status: 101, webSocket: client })
   }
 
@@ -78,11 +79,11 @@ export class HoldRoom extends DurableObject {
   }
 
   webSocketClose(socket: WebSocket) {
-    this.release(socket, Date.now())
+    this.release(socket, Date.now(), true)
   }
 
   webSocketError(socket: WebSocket) {
-    this.release(socket, Date.now())
+    this.release(socket, Date.now(), true)
   }
 
   alarm() {
@@ -96,14 +97,15 @@ export class HoldRoom extends DurableObject {
     return this.holds.values().next().value?.started ?? null
   }
 
-  private release(socket: WebSocket, now: number) {
+  private release(socket: WebSocket, now: number, disconnected = false) {
     this.expire(now)
     const hold = this.holds.get(socket)
-    if (!hold) return
-    this.holds.delete(socket)
-    socket.serializeAttachment(null)
-    if (!this.holds.size) this.finish(hold.started, now)
-    this.broadcast(now)
+    if (hold) {
+      this.holds.delete(socket)
+      socket.serializeAttachment(null)
+      if (!this.holds.size) this.finish(hold.started, now)
+    }
+    if (hold || disconnected) this.broadcast(now, disconnected ? socket : undefined)
   }
 
   private expire(now: number) {
@@ -130,17 +132,14 @@ export class HoldRoom extends DurableObject {
     this.recent = [{ ended, duration }, ...this.recent].slice(0, 5)
   }
 
-  private snapshot(now: number) {
-    return JSON.stringify({
-      now, started: this.currentStart(), holding: this.holds.size,
+  private broadcast(now: number, disconnected?: WebSocket) {
+    const sockets = this.ctx.getWebSockets().filter(s => s !== disconnected && s.readyState === WebSocket.OPEN)
+    // Tags survive hibernation and group tabs from the same browser.
+    const online = new Set(sockets.map(s => this.ctx.getTags(s)[0] ?? s)).size
+    const data = JSON.stringify({
+      now, started: this.currentStart(), online, holding: this.holds.size,
       contributors: this.contributors, best: this.best, recent: this.recent,
     } satisfies Snapshot)
-  }
-
-  private broadcast(now: number) {
-    const data = this.snapshot(now)
-    for (const socket of this.ctx.getWebSockets()) {
-      if (socket.readyState === WebSocket.OPEN) socket.send(data)
-    }
+    for (const socket of sockets) socket.send(data)
   }
 }

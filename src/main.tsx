@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
 import { Check, CircleHelp, Hand, History, Link2, Moon, Sun, Trophy, Users, X } from 'lucide-react'
 import { TURN_MS } from '../shared'
+import { Crowd } from './Crowd'
 import { useRoom } from './useRoom'
 import './style.css'
 
@@ -95,6 +96,7 @@ function App() {
           <span className="base" />
           <span className="cap"><span className="face">HOLD</span></span>
         </button>
+        <Crowd count={room?.holding ?? 0} />
       </div>
       <div id="hint">
         {pressed ? <>
