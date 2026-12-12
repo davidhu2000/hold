@@ -28,17 +28,32 @@ The source stays in this private repository. The frontend is served from the
 existing Astro site's `public/hold/` directory at `https://www.davidhu.io/hold/`.
 GitHub Pages doesn't run the Worker. No DNS change is needed.
 
-1. Sign in to your Cloudflare account with `npx wrangler login --device` on a
-   remote devbox or `npx wrangler login` locally. Run `npx wrangler whoami` to
-   confirm the account. [Workers Free](https://developers.cloudflare.com/durable-objects/platform/pricing/)
-   supports this SQLite-backed Durable Object. Run `npm run deploy:worker` when
-   ready to make the backend public. Wrangler configures the storage and binding
-   from `wrangler.jsonc`. Keep the printed workers.dev hostname for the frontend.
-2. With the site checked out alongside this repo, run
+### Cloudflare backend
+
+Open [Cloudflare Worker](https://github.com/davidhu2000/hold/actions/workflows/worker.yml)
+and choose **Run workflow** on `main`. Leaving **Publish the Worker to Cloudflare**
+unchecked builds the app and checks the Worker bundle without credentials or deployment.
+Pushes never publish.
+
+For a live deployment, follow [Cloudflare's GitHub Actions setup](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
+to create an **Edit Cloudflare Workers** API token scoped to the target account.
+Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as
+[repository secrets](https://github.com/davidhu2000/hold/settings/secrets/actions).
+Check the publish box and run the workflow. Copy the workers.dev hostname from
+the **Publish Worker** log. Wrangler configures the SQLite-backed Durable Object
+from `wrangler.jsonc`.
+
+For a local deployment instead, use `npx wrangler login --device` on a devbox
+or `npx wrangler login` locally, confirm the account with `npx wrangler whoami`,
+then run `npm run deploy:worker`.
+
+### Website
+
+1. With the site checked out alongside this repo, run
    `VITE_SOCKET_URL=wss://hold.<your-subdomain>.workers.dev/hold/socket npm run stage:site`
    after substituting the real hostname. This builds the client and copies
    only its static files to the local site checkout.
-3. Review and commit `public/hold/` in the site repository. Its existing Pages
+2. Review and commit `public/hold/` in the site repository. Its existing Pages
    workflow publishes changes on main. Verify the Live indicator and a handoff
    between two browsers.
 
