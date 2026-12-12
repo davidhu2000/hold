@@ -36,7 +36,11 @@ unchecked builds the app and checks the Worker bundle without credentials or dep
 Pushes never publish.
 
 For a live deployment, follow [Cloudflare's GitHub Actions setup](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
-to create an **Edit Cloudflare Workers** API token scoped to the target account.
+to create a token scoped to the target account. For this workers.dev deployment,
+keep **Workers Scripts Write** from the **Edit Cloudflare Workers** template.
+No zone access or KV permissions are needed. If using granular roles instead,
+[Cloudflare requires Workers Admin for initial creation](https://developers.cloudflare.com/workers/authorization/workers/).
+After creation, you can limit the token to **Editor** for the individual `hold` Worker.
 Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as
 [repository secrets](https://github.com/davidhu2000/hold/settings/secrets/actions).
 Check the publish box and run the workflow. Copy the workers.dev hostname from
