@@ -4,8 +4,7 @@
   "scripts": {
     "dev": "npm run build && wrangler dev --assets dist",
     "build": "tsc -p src && tsc -p worker && vite build",
-    "deploy:worker": "wrangler deploy",
-    "stage:site": "test -n \"$VITE_SOCKET_URL\" && npm run build && cp -R dist/hold ../davidhu2000.github.io/public/"
+    "deploy:worker": "wrangler deploy"
   },
   "repository": {
     "type": "git",
@@ -15,7 +14,7 @@
   "bugs": {
     "url": "https://github.com/davidhu2000/hold/issues"
   },
-  "homepage": "https://github.com/davidhu2000/hold#readme",
+  "homepage": "https://www.davidhu.io/hold/",
   "private": true,
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

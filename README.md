@@ -1,5 +1,7 @@
 # Hold
 
+[Play Hold](https://www.davidhu.io/hold/)
+
 One button for everyone. Pass a streak to another person by overlapping holds.
 The last release ends it. Each turn lasts at most 60 seconds.
 
@@ -24,16 +26,18 @@ The time limit bounds each hold but doesn't prevent automated play.
 
 ## Publish
 
-The source stays in this private repository. The frontend is served from the
-existing Astro site's `public/hold/` directory at `https://www.davidhu.io/hold/`.
-GitHub Pages doesn't run the Worker. No DNS change is needed.
+[GitHub Pages](https://github.com/davidhu2000/hold/actions/workflows/pages.yml)
+publishes the contents of `dist/hold/` on each push to `main`. It inherits the
+personal site's domain and serves the frontend at `https://www.davidhu.io/hold/`.
+The workflow sets `VITE_SOCKET_URL` to the public Worker WebSocket URL.
+Never put credentials in a Vite variable.
 
 ### Cloudflare backend
 
 Open [Cloudflare Worker](https://github.com/davidhu2000/hold/actions/workflows/worker.yml)
 and choose **Run workflow** on `main`. Leaving **Publish the Worker to Cloudflare**
 unchecked builds the app and checks the Worker bundle without credentials or deployment.
-Pushes never publish.
+Pushes never deploy the Worker.
 
 For a live deployment, follow [Cloudflare's GitHub Actions setup](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
 to create a token scoped to the target account. For this workers.dev deployment,
@@ -43,23 +47,13 @@ No zone access or KV permissions are needed. If using granular roles instead,
 After creation, you can limit the token to **Editor** for the individual `hold` Worker.
 Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as
 [repository secrets](https://github.com/davidhu2000/hold/settings/secrets/actions).
-Check the publish box and run the workflow. Copy the workers.dev hostname from
-the **Publish Worker** log. Wrangler configures the SQLite-backed Durable Object
+Check the publish box and run the workflow. If the Worker hostname changes, update
+`VITE_SOCKET_URL` in the Pages workflow. Wrangler configures the SQLite-backed Durable Object
 from `wrangler.jsonc`.
 
 For a local deployment instead, use `npx wrangler login --device` on a devbox
 or `npx wrangler login` locally, confirm the account with `npx wrangler whoami`,
 then run `npm run deploy:worker`.
 
-### Website
-
-1. With the site checked out alongside this repo, run
-   `VITE_SOCKET_URL=wss://hold.<your-subdomain>.workers.dev/hold/socket npm run stage:site`
-   after substituting the real hostname. This builds the client and copies
-   only its static files to the local site checkout.
-2. Review and commit `public/hold/` in the site repository. Its existing Pages
-   workflow publishes changes on main. Verify the Live indicator and a handoff
-   between two browsers.
-
 For a local Worker bundle check without deployment, run
-`npx wrangler deploy --dry-run`. Never put credentials in a Vite variable.
+`npx wrangler deploy --dry-run`.
