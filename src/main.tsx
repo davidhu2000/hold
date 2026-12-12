@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
-import { useRef, useState } from 'react'
-import { Check, CircleHelp, Hand, History, Link2, Trophy, Users, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Check, CircleHelp, Hand, History, Link2, Moon, Sun, Trophy, Users, X } from 'lucide-react'
 import { TURN_MS } from '../shared'
 import { useRoom } from './useRoom'
 import './style.css'
@@ -9,6 +9,34 @@ function clock(ms: number) {
   const seconds = Math.floor(ms / 1000)
   return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
     .map(n => String(n).padStart(2, '0')).join(':')
+}
+
+const systemDark = matchMedia('(prefers-color-scheme: dark)')
+
+function ThemeToggle() {
+  const root = document.documentElement
+  const [theme, setTheme] = useState(root.dataset.theme)
+  const [dark, setDark] = useState(systemDark.matches)
+  const next = (theme || (dark ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark'
+  const label = `Switch to ${next} mode`
+
+  useEffect(() => {
+    const update = () => setDark(systemDark.matches)
+    systemDark.addEventListener('change', update)
+    return () => systemDark.removeEventListener('change', update)
+  }, [])
+
+  function toggle() {
+    root.dataset.theme = next
+    setTheme(next)
+    try {
+      localStorage.setItem('hold-theme', next)
+    } catch { /* Keep this choice for the current page. */ }
+  }
+
+  return <button className="theme" aria-label={label} title={label} onClick={toggle}>
+    {next === 'light' ? <Sun /> : <Moon />}
+  </button>
 }
 
 function App() {
@@ -41,7 +69,8 @@ function App() {
       <h1><img src="/hold/button.svg" alt="" />Hold</h1>
       <nav>
         <span className={room ? 'live connected' : 'live'} role="status">{status}</span>
-        <button onClick={() => open(true)}><CircleHelp />How to play</button>
+        <button className="help" aria-label="How to play" onClick={() => open(true)}><CircleHelp /><span>How to play</span></button>
+        <ThemeToggle />
       </nav>
     </header>
     <main>

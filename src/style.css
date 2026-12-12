@@ -9,20 +9,26 @@
 
 :root {
   font-family: Inter, sans-serif;
-  color: #22221f;
-  background: #faf9f6;
-  --muted: #696965;
-  --line: #dfded9;
+  color-scheme: light dark;
+  color: light-dark(#22221f, #f5f4f1);
+  background: var(--surface);
+  --surface: light-dark(#faf9f6, #141416);
+  --muted: light-dark(#696965, #b2b2b9);
+  --accent: light-dark(#c62818, #ff8272);
+  --line: light-dark(#dfded9, #37373c);
   --mono: 'Space Mono', monospace;
 }
+
+:root[data-theme="light"] { color-scheme: light }
+:root[data-theme="dark"] { color-scheme: dark }
 
 * { box-sizing: border-box }
 body, h1, h2, dl, dd { margin: 0 }
 button { color: inherit; font: inherit; background: none; border: none; padding: 0; cursor: pointer }
-button:focus-visible { outline: 3px solid #3877d6; outline-offset: 6px }
+button:focus-visible { outline: 3px solid light-dark(#3877d6, #80b4ff); outline-offset: 6px }
 button:not(.hold), dt, nav, h1, .live { display: flex; align-items: center; gap: 8px }
 button:not(.hold) { min-height: 40px; font-size: 14px; font-weight: 550; border-radius: 6px }
-button:not(.hold):hover { color: #cc2d1d }
+button:not(.hold):hover { color: var(--accent) }
 svg { width: 17px; height: 17px; stroke-width: 1.85 }
 
 #root {
@@ -36,6 +42,8 @@ header, footer { display: flex; align-items: center; justify-content: space-betw
 h1 { font-size: 31px; letter-spacing: -1.6px; font-weight: 810 }
 h1 img { width: 41px }
 nav { gap: 22px }
+.theme { width: 40px; justify-content: center; background: light-dark(#eeede9, #29292d) }
+.theme svg { width: 19px; height: 19px }
 .live { color: var(--muted); font-size: 13px; font-weight: 550 }
 .live::before {
   content: '';
@@ -73,7 +81,7 @@ main {
   letter-spacing: -.065em;
   padding-right: .065em;
 }
-.digits span + span::before { content: ':'; color: #bdbcb7; margin: 0 .04em; position: relative; bottom: .065em }
+.digits span + span::before { content: ':'; color: light-dark(#bdbcb7, #727278); margin: 0 .04em; position: relative; bottom: .065em }
 .control {
   position: relative;
   width: 100%;
@@ -85,7 +93,7 @@ main {
   content: '';
   position: absolute;
   inset: -11% 0;
-  background: radial-gradient(#c6c4bb .95px, transparent 1.15px) center / 16px 16px;
+  background: radial-gradient(light-dark(#c6c4bb, #505056) .95px, transparent 1.15px) center / 16px 16px;
   mask-image: radial-gradient(ellipse min(50%, 410px) 55%, #000 30%, transparent 100%);
   pointer-events: none;
 }
@@ -110,7 +118,8 @@ main {
 .base {
   inset: 12% 0 0;
   background: linear-gradient(90deg,#131312,#383735 10%,#171716 29%,#090909 60%,#282826 93%,#0c0b0a);
-  box-shadow: 0 3px 2px #20150855, 0 9px 10px -4px #28170254, 0 17px 30px -6px #381d0538;
+  box-shadow: 0 3px 2px #0004, 0 9px 10px -4px #0004, 0 17px 30px -6px light-dark(#381d0538, #000b),
+    0 -10px 62px light-dark(transparent, #ff301723);
 }
 .base::after {
   content: '';
@@ -153,16 +162,16 @@ main {
 
 #hint { font-size: 16px; font-weight: 550; text-align: center; min-height: 54px }
 small { display: block; font-size: 13px; font-weight: 450; margin-top: 8px; color: var(--muted) }
-kbd { font: inherit; border: 1px solid #d6d4cd; border-radius: 5px; padding: 1px 7px; box-shadow: 0 1px #d6d4cd; background: #fff }
-.countdown { color: #c62818; font-variant-numeric: tabular-nums; margin-left: 10px }
-.track { margin: 15px auto 0; width: 235px; height: 5px; background: #e9e6df; border-radius: 5px }
+kbd { font: inherit; border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; box-shadow: 0 1px var(--line); background: light-dark(#fff, #252529) }
+.countdown { color: var(--accent); font-variant-numeric: tabular-nums; margin-left: 10px }
+.track { margin: 15px auto 0; width: 235px; height: 5px; background: light-dark(#e9e6df, #39393e); border-radius: 5px }
 .track div { height: 100%; background: #eb3923; transform-origin: left; border-radius: inherit }
 dl { margin-top: clamp(22px, 4svh, 55px); width: min(100%, 620px); display: grid; grid-template-columns: repeat(3, 1fr) }
 dl div + div { border-left: 1px solid var(--line) }
 dt { color: var(--muted); justify-content: center; font-size: 14px; font-weight: 500 }
 dd { text-align: center; font: 700 24px/1.3 var(--mono); letter-spacing: -.04em; margin-top: 7px }
-dialog { border: 1px solid var(--line); border-radius: 22px; background: #faf9f6; color: inherit; padding: 0; width: min(90%, 440px) }
-dialog::backdrop { background: #14120e63 }
+dialog { border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: inherit; padding: 0; width: min(90%, 440px) }
+dialog::backdrop { background: light-dark(#14120e63, #000a) }
 article { padding: 30px; font-size: 15px; line-height: 1.55 }
 .close { position: absolute; top: 12px; right: 12px; width: 40px; justify-content: center }
 article h2 { letter-spacing: -.04em; margin-bottom: 20px }
@@ -183,6 +192,11 @@ li { padding: 4px }
   dd { font-size: clamp(16px, 4.4vw, 22px) }
   #hint { font-size: 14px }
   main { padding: 20px 0 30px }
+}
+@media (max-width: 410px) {
+  .help span { display: none }
+  .help { width: 40px; justify-content: center }
+  nav { gap: 6px }
 }
 @media (pointer: coarse) {
   small { display: none }

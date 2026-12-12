@@ -28,8 +28,12 @@ The source stays in this private repository. The frontend is served from the
 existing Astro site's `public/hold/` directory at `https://www.davidhu.io/hold/`.
 GitHub Pages doesn't run the Worker. No DNS change is needed.
 
-1. Run `npx wrangler login` and `npm run deploy:worker`. Use the deployed
-   workers.dev hostname in the next command.
+1. Sign in to your Cloudflare account with `npx wrangler login --device` on a
+   remote devbox or `npx wrangler login` locally. Run `npx wrangler whoami` to
+   confirm the account. [Workers Free](https://developers.cloudflare.com/durable-objects/platform/pricing/)
+   supports this SQLite-backed Durable Object. Run `npm run deploy:worker` when
+   ready to make the backend public. Wrangler configures the storage and binding
+   from `wrangler.jsonc`. Keep the printed workers.dev hostname for the frontend.
 2. With the site checked out alongside this repo, run
    `VITE_SOCKET_URL=wss://hold.<your-subdomain>.workers.dev/hold/socket npm run stage:site`
    after substituting the real hostname. This builds the client and copies

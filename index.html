@@ -3,7 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#faf9f6" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('hold-theme') || ''
+      } catch { /* Use the system theme when storage is unavailable. */ }
+    </script>
     <meta name="description" content="One button, one global streak. Hold for up to a minute. Can someone take over before you let go?" />
     <link rel="icon" href="/button.svg" />
     <title>Hold — One button, one global streak</title>
