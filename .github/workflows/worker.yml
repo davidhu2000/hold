@@ -38,9 +38,4 @@ jobs:
         run: |
           : "${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_ACCOUNT_ID repository secret}"
           : "${CLOUDFLARE_API_TOKEN:?Missing CLOUDFLARE_API_TOKEN repository secret}"
-          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
-          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
-          curl -sS -H "$auth" "$api" | jq -e '.errors[0].code == 10007'
-          curl -sS -X PUT -H "$auth" -H 'Content-Type: application/json' "$api" \
-            -d '{"subdomain":"davidhu"}' | jq -e 'if .success then .result.subdomain == "davidhu" else .errors | error end'
           npm run deploy:worker
