@@ -30,6 +30,20 @@ five streaks and the all-time best. A browser ID counts once across visits, unle
 local storage is cleared or unavailable. IDs and heartbeats are client-provided.
 The time limit bounds each hold but doesn't prevent automated play.
 
+## Streak obituaries
+
+Open the obituary below the button after a streak ends or choose a streak from
+**Recent streaks**. Copying or sharing includes a permanent `#rip-<number>`
+link. The card opens without interrupting anyone else's game.
+
+Each browser counts once per streak, even across multiple turns. A last-second
+save means joining the sole holder in their last second and staying past the
+end of that turn. Cloudflare
+country codes are counted separately from browser IDs, then discarded at the
+end of each streak. Personal hold times are available to the same browser for
+the five most recent streaks and are excluded from shared text and links.
+Older streaks recorded before this feature show only their time and duration.
+
 ## Publish
 
 [GitHub Pages](https://github.com/davidhu2000/hold/actions/workflows/pages.yml)

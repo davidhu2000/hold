@@ -1,8 +1,9 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
-import { Check, CircleHelp, Hand, History, Link2, Moon, Sun, Trophy, Users, X } from 'lucide-react'
+import { Check, ChevronRight, CircleHelp, Hand, History, Link2, Moon, Sun, Trophy, Users, X } from 'lucide-react'
 import { TURN_MS } from '../shared'
 import { Crowd } from './Crowd'
+import { lifetime, Memorial } from './Obituary'
 import { useRoom } from './useRoom'
 import './style.css'
 
@@ -40,16 +41,36 @@ function ThemeToggle() {
   </button>
 }
 
+function sharedStreak() {
+  const match = location.hash.match(/^#rip-([1-9][0-9]{0,14})$/)
+  return match ? Number(match[1]) : undefined
+}
+
 function App() {
-  const { room, status, pressed, notice, button, press, release, input, elapsed, remaining } = useRoom()
+  const [panel, setPanel] = useState<'help' | 'recent' | number | undefined>(sharedStreak)
+  const streakId = typeof panel === 'number' ? panel : undefined
+  const { room, status, pressed, notice, button, press, release, input, elapsed, remaining, obituary } = useRoom(streakId)
   const dialog = useRef<HTMLDialogElement>(null)
-  const [help, setHelp] = useState(true)
+  const latest = room?.recent[0]
   const [copied, setCopied] = useState(false)
 
-  function open(showHelp: boolean) {
-    release()
-    setHelp(showHelp)
-    dialog.current?.showModal()
+  useEffect(() => {
+    const followLink = () => setPanel(sharedStreak())
+    window.addEventListener('hashchange', followLink)
+    return () => window.removeEventListener('hashchange', followLink)
+  }, [])
+
+  useEffect(() => {
+    if (panel === undefined) dialog.current?.close()
+    else {
+      release()
+      dialog.current?.showModal()
+    }
+  }, [panel])
+
+  function closePanel() {
+    if (sharedStreak()) history.replaceState(history.state, '', location.pathname + location.search)
+    setPanel(undefined)
   }
 
   async function share() {
@@ -70,7 +91,7 @@ function App() {
       <h1><img src="/hold/button.svg" alt="" />Hold</h1>
       <nav>
         <span className={room ? 'live connected' : 'live'} role="status">{status}</span>
-        <button className="help" aria-label="How to play" onClick={() => open(true)}><CircleHelp /><span>How to play</span></button>
+        <button className="help" aria-label="How to play" onClick={() => setPanel('help')}><CircleHelp /><span>How to play</span></button>
         <ThemeToggle />
       </nav>
     </header>
@@ -103,7 +124,13 @@ function App() {
           <strong>{room?.holding === 1 ? 'You’re the only one holding' : 'You’re holding'}</strong>
           <span className="countdown">{Math.ceil(remaining / 1000)}s left</span>
           <div className="track"><div style={{ transform: 'scaleX(' + remaining / TURN_MS + ')' }} /></div>
-        </> : <>{hint}{room && !notice && <small>or hold <kbd>Space</kbd></small>}</>}
+        </> : <>{hint}
+          {latest?.id && !room?.holding
+            ? <button className="rip" onClick={() => setPanel(latest.id)}>
+                <span aria-hidden="true">🪦</span> RIP #{latest.id} · {lifetime(latest.duration)} · Obituary <ChevronRight />
+              </button>
+            : room && !notice && <small>or hold <kbd>Space</kbd></small>}
+        </>}
       </div>
       <dl>
         <div><dt><Hand />Holding now</dt><dd>{room?.holding.toLocaleString() ?? '—'}</dd></div>
@@ -112,16 +139,19 @@ function App() {
       </dl>
     </main>
     <footer>
-      <button onClick={() => open(false)}><History />Recent streaks</button>
+      <button onClick={() => setPanel('recent')}><History />Recent streaks</button>
       <button onClick={share}>{copied ? <Check /> : <Link2 />}{copied ? 'Link copied' : 'Copy link'}</button>
     </footer>
-    <dialog ref={dialog} aria-labelledby="title" onClick={e => {
+    <dialog ref={dialog} onClose={closePanel} aria-labelledby="title" onClick={e => {
       if (e.target === dialog.current) dialog.current.close()
     }}>
       <article>
         <button className="close" aria-label="Close" onClick={() => dialog.current?.close()}><X /></button>
-        <h2 id="title">{help ? 'How to play' : 'Recent streaks'}</h2>
-        {help ? <>
+        {streakId ? obituary
+          ? <Memorial streak={obituary} key={streakId} />
+          : <h2 id="title">{obituary === null ? 'Streak not found' : room ? 'Loading obituary…' : 'Connecting…'}</h2>
+        : panel === 'help' ? <>
+          <h2 id="title">How to play</h2>
           <p>Everyone shares one button. Keep it pressed for as long as you can, together.</p>
           <ol>
             <li>Hold the red button or your space bar.</li>
@@ -129,10 +159,15 @@ function App() {
             <li>When nobody’s holding, the streak ends. Press again to start another.</li>
           </ol>
           <p className="note">The arrow marks your character. Switching tabs releases your hold. Each browser counts as one contributor.</p>
-        </> : room?.recent.length ? room.recent.map(({ ended, duration }, i) =>
-          <div className="row" key={i}><time>{new Date(ended).toLocaleString()}</time>
-            <b>{duration < 1000 ? '< 1s' : clock(duration)}</b></div>
-        ) : <p>{room ? 'No streaks have ended yet.' : 'Waiting for a connection…'}</p>}
+        </> : <>
+          <h2 id="title">Recent streaks</h2>
+          {room?.recent.length ? room.recent.map(({ id, ended, duration }) =>
+            <button className="row" key={id ?? ended} disabled={!id} onClick={() => setPanel(id)}>
+              <span>#{id}</span><time>{new Date(ended).toLocaleTimeString()}</time>
+              <b>{lifetime(duration)}</b><ChevronRight />
+            </button>
+          ) : <p>{room ? 'No streaks have ended yet.' : 'Waiting for a connection…'}</p>}
+        </>}
       </article>
     </dialog>
   </>

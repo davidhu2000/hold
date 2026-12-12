@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { HEARTBEAT_MS, PRESENCE_MS, TURN_MS, type Snapshot } from '../shared'
+import { HEARTBEAT_MS, PRESENCE_MS, TURN_MS, type Obituary, type Snapshot } from '../shared'
 
 const endpoint = import.meta.env.VITE_SOCKET_URL || new URL('/hold/socket', location.href).href.replace(/^http/, 'ws')
 
@@ -18,7 +18,10 @@ const id = contributorId()
 const socketUrl = new URL(endpoint)
 socketUrl.searchParams.set('visitor', id)
 
-export function useRoom() {
+type ObituaryReply = { id: number; obituary: Obituary | null }
+
+export function useRoom(streakId?: number) {
+  const [record, setRecord] = useState<ObituaryReply>()
   const [room, setRoom] = useState<Snapshot>()
   const [status, setStatus] = useState('Connecting')
   const [pressed, setPressed] = useState(false)
@@ -29,6 +32,13 @@ export function useRoom() {
   const socket = useRef<WebSocket | null>(null)
   const deadline = useRef(0)
   const offset = useRef(0)
+
+  const connected = !!room
+  useEffect(() => {
+    if (connected && streakId && socket.current?.readyState === WebSocket.OPEN) {
+      socket.current.send('obituary:' + streakId)
+    }
+  }, [streakId, connected])
 
   function release() {
     if (input.current === null) return
@@ -60,7 +70,11 @@ export function useRoom() {
           setNotice(data === 'busy' ? 'Already holding in another tab' : 'Time’s up! Press again to rejoin.')
           return
         }
-        const snapshot: Snapshot = JSON.parse(data)
+        const snapshot: Snapshot | ObituaryReply = JSON.parse(data)
+        if ('obituary' in snapshot) {
+          setRecord(snapshot)
+          return
+        }
         delay = 1000
         offset.current = snapshot.now - performance.now()
         setNow(snapshot.now)
@@ -129,6 +143,7 @@ export function useRoom() {
 
   return {
     room, status, pressed, notice, button, press, release, input,
+    obituary: record && record.id === streakId ? record.obituary : undefined,
     elapsed: room?.started ? Math.max(0, now - room.started) : 0,
     remaining: pressed ? Math.max(0, deadline.current - performance.now()) : 0,
   }
