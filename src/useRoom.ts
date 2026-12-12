@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { HEARTBEAT_MS, TURN_MS, type Snapshot } from '../shared'
+import { HEARTBEAT_MS, PRESENCE_MS, TURN_MS, type Snapshot } from '../shared'
 
 const endpoint = import.meta.env.VITE_SOCKET_URL || new URL('/hold/socket', location.href).href.replace(/^http/, 'ws')
 
@@ -53,6 +53,7 @@ export function useRoom() {
     function connect() {
       const ws = new WebSocket(socketUrl)
       socket.current = ws
+      ws.onopen = visibility
       ws.onmessage = ({ data }) => {
         if (data === 'expired' || data === 'busy') {
           release()
@@ -88,6 +89,9 @@ export function useRoom() {
     }
     function visibility() {
       if (document.hidden) release()
+      if (socket.current?.readyState === WebSocket.OPEN) {
+        socket.current.send(document.hidden ? 'away' : 'ping')
+      }
     }
     connect()
     window.addEventListener('keydown', keyDown)
@@ -101,6 +105,9 @@ export function useRoom() {
         setNotice('Time’s up! Press again to rejoin.')
       }
     }, 100)
+    const presence = setInterval(() => {
+      if (!document.hidden && input.current === null) visibility()
+    }, PRESENCE_MS)
     const heartbeat = setInterval(() => {
       if (input.current !== null && socket.current?.readyState === WebSocket.OPEN) {
         socket.current.send('ping')
@@ -111,6 +118,7 @@ export function useRoom() {
       clearTimeout(retry)
       clearInterval(tick)
       clearInterval(heartbeat)
+      clearInterval(presence)
       socket.current?.close()
       window.removeEventListener('keydown', keyDown)
       window.removeEventListener('keyup', keyUp)

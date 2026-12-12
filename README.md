@@ -19,9 +19,11 @@ broadcasts state changes. Clients render elapsed time locally. Closing a socket
 releases its hold. If a connection silently dies, the lease expires after nine
 seconds without a heartbeat.
 
-The online count includes spectators and groups tabs by browser ID.
-Each active hold adds a pixel character around the button, up to 60 characters.
-**Holding now** always shows the full count.
+The online count includes visible spectators and groups tabs by browser ID.
+Hidden tabs leave immediately. Silent connections drop from the count after
+45 seconds. Each browser keeps its character across turns. The server reserves
+its spot until release and marks your own spot with an arrow. The crowd shows
+up to 60 characters. **Holding now** always shows the full count.
 
 SQLite stores completed streaks and random browser IDs. The page shows the last
 five streaks and the all-time best. A browser ID counts once across visits, unless

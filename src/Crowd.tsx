@@ -1,22 +1,24 @@
 import { memo } from 'react'
+import type { Holder } from '../shared'
 
 // Positions follow the edge of the button, starting near its widest point.
 const spots = [[55, 46], [35, 42], [75, 41], [15, 31], [92, 26]]
 const shirts = ['#55aaff', '#ffbb33', '#45c999', '#b59aff', '#f77aa0', '#ff8849']
 const skin = ['#ffc398', '#b97450', '#875139', '#ffdbad', '#da966b']
 
-export const Crowd = memo(function Crowd({ count }: { count: number }) {
-  const visible = Math.min(count, 60)
-  const columns = Math.ceil(visible / (spots.length * 2))
+type Props = { holders?: Holder[]; yourSlot?: number }
+
+export const Crowd = memo(function Crowd({ holders = [], yourSlot }: Props) {
+  const columns = 1 + Math.floor(Math.max(0, ...holders.map(h => h.slot)) / (spots.length * 2))
   return <div className="crowd" aria-hidden="true">
-    {Array.from({ length: visible }, (_, i) => {
-      const side = i % 2 ? 1 : -1
-      const pair = Math.floor(i / 2)
+    {holders.map(({ avatar, slot }) => {
+      const side = slot % 2 ? 1 : -1
+      const pair = Math.floor(slot / 2)
       const [top, offset] = spots[pair % spots.length]
       const column = Math.floor(pair / spots.length)
-      const shirt = shirts[i % shirts.length]
-      const face = skin[i % skin.length]
-      return <svg key={i} viewBox="0 0 18 20" shapeRendering="crispEdges" style={{
+      const shirt = shirts[(avatar - 1) % shirts.length]
+      const face = skin[(avatar - 1) % skin.length]
+      return <svg key={avatar} viewBox="0 0 18 20" shapeRendering="crispEdges" style={{
         top: top + '%',
         left: 50 + side * offset + '%',
         width: `min(15%, (110cqw - 100%) / ${2 * columns})`,
@@ -31,7 +33,8 @@ export const Crowd = memo(function Crowd({ count }: { count: number }) {
         <path fill="#241f26" d="M8 5h1v2H8zm4 0h1v2h-1zM10 8h2v1h-2z"/>
         <path fill={shirt} d="M4 10h6v1h4v-1h1v2h-5v2H4z"/>
         <path fill="#fff" opacity=".4" d="M5 10h3v1H5zm-2 7h2v1H3zm6 0h2v1H9z"/>
-        {i % 3 === 0 && <path fill={shirt} d="M4 0h7v1h2v1h3v1H2V1h2z"/>}
+        {avatar % 4 < 2 && <path fill={shirt} d="M4 0h7v1h2v1h3v1H2V1h2z"/>}
+        {yourSlot === slot && <path fill="currentColor" d="M4 -6h8L8 -2z" />}
       </svg>
     })}
   </div>

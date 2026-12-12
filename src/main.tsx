@@ -96,7 +96,7 @@ function App() {
           <span className="base" />
           <span className="cap"><span className="face">HOLD</span></span>
         </button>
-        <Crowd count={room?.holding ?? 0} />
+        <Crowd holders={room?.holders} yourSlot={room?.yourSlot} />
       </div>
       <div id="hint">
         {pressed ? <>
@@ -128,7 +128,7 @@ function App() {
             <li>Each turn lasts up to 60 seconds. Get someone else to hold before you let go.</li>
             <li>When nobody’s holding, the streak ends. Press again to start another.</li>
           </ol>
-          <p className="note">Switching tabs releases your hold. Each browser counts as one contributor.</p>
+          <p className="note">The arrow marks your character. Switching tabs releases your hold. Each browser counts as one contributor.</p>
         </> : room?.recent.length ? room.recent.map(({ ended, duration }, i) =>
           <div className="row" key={i}><time>{new Date(ended).toLocaleString()}</time>
             <b>{duration < 1000 ? '< 1s' : clock(duration)}</b></div>

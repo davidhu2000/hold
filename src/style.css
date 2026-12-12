@@ -98,6 +98,7 @@ main {
   pointer-events: none;
 }
 .crowd svg {
+  overflow: visible;
   position: absolute;
   height: auto;
   filter: drop-shadow(0 0 1px light-dark(#0002, #fff6));
